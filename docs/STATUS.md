@@ -1,13 +1,15 @@
 # Status and handover
 
-Last updated: **2026-11-28**. Update this file at the end of each working session.
+Last updated: **2026-11-29**. Update this file at the end of each working session.
+
+**Live:** https://fahadmajeedrana.github.io/zad/. `main` deploys automatically through `.github/workflows/pages.yml`. PR #1 (`v2`) and PR #2 (`semantic-search`) are merged. Later work continues on `semantic-search` and reaches `main` through new PRs.
 
 ## Where things stand
 
 | Item | State |
 |---|---|
 | v1 → v2 rebuild | **Done** on branch `v2`. Parity with handoff doc 10; the engine passes all vectors; all data files are byte-identical to v1 (core now uses arrays). Checked in a browser: every screen, dark mode, offline, `#hash` redirects. |
-| GitHub Pages setup | **Done in code**: `.github/workflows/pages.yml`, base `/zad/`, `404.html` for deep links, v1 caches cleaned up. **Not live yet** (see "Waiting on the owner"). |
+| GitHub Pages setup | **Live** since 2026-11-27: `.github/workflows/pages.yml`, base `/zad/`, `404.html` for deep links, v1 caches cleaned up. |
 | Semantic search (`/search`) | **Done** on branch `semantic-search`, on top of `v2`. Experimental. Opened from the search icon in the header; `?q=` links work. In-browser e5-small, opt-in ~118 MB model download, works offline afterwards. |
 | Cited answer ("کتابوں سے جواب") | **Done** on `semantic-search`. Picks the 2–3 best sentences from the top passages, word for word, each with a citation that links to the highlighted passage. No AI-written text. |
 | Roman Urdu search | **Done** on `semantic-search`. Converts Roman Urdu to Urdu via the books' vocabulary and shows the student what it understood. |
@@ -17,14 +19,8 @@ Last updated: **2026-11-28**. Update this file at the end of each working sessio
 
 ## Waiting on the owner
 
-1. **Push the branches.** The last push failed at sign-in (the stored credential is invalid). Run:
-   `git -C "C:/Projects/Personal/zad" push -u origin v2 semantic-search`
-   (in Claude Code, prefix it with `!`). A browser window should open for GitHub sign-in; use the `fahadmajeedrana` account. If the same error comes back, clear the stored login first: `printf "protocol=https\nhost=github.com\n\n" | git credential reject`.
-2. **Go live, in this order:**
-   1. Open a PR from `v2` to `main`.
-   2. In repo **Settings → Pages**, set the source to **GitHub Actions**.
-   3. Merge the PR.
-3. **Try the header search** with real student questions (Urdu and Roman Urdu), then decide whether to merge `semantic-search`.
+1. **Merge the newer search work into `main`.** Search history, Urdu read-aloud, the voice hint and collapsed history entries were pushed to `semantic-search` after PR #2. Open a new PR: https://github.com/fahadmajeedrana/zad/compare/main...semantic-search
+2. **Try it on a phone** with real student questions (Urdu and Roman Urdu), including the "سنیں" buttons on a phone that has an Urdu text-to-speech voice.
 
 ## Open decisions (ask the owner; don't assume)
 
