@@ -74,6 +74,8 @@ docs/                 ARCHITECTURE.md, STATUS.md, handoff/ (original spec)
 - **Model:** `Xenova/multilingual-e5-small`, q8, with "query: " / "passage: " prefixes. It was picked by measurement (README table). If you change the model, rerun both `embeddings` and `eval:search` and update the README numbers.
 - **Entry point:** the search icon in the header (`Header onSearch`) → `/search`. `?q=` runs a question once the model is ready.
 - **Cited answer:** `src/features/search/answer.ts`. It collects sentence-sized units from the top 4 passages, embeds them in the worker (`embedPassages`, with the passage prefix from `semantic.json`), and keeps the best ≤3 within 0.03 of the top score, with a small penalty for lower-ranked passages. It never generates text. Check it with `ANSWER_EVAL=1 npx vitest run tests/answer.eval.test.ts --silent=false`.
+- **History and voice:** history lives in `sm:semHistory` (last 30 entries) via `usePref`. Reading aloud uses `speak(text, onEnd, 'ur')` in `src/platform/speech.ts`; if the device has no Urdu voice it shows a toast instead of using an Arabic voice. Speaking a question is left to the keyboard (Gboard mic).
+- **Quranic Arabic Corpus:** analysis scripts are in `scripts/analysis/`. The data is GPL with attribution required, and must never be committed or modified (terms in the file header).
 - **Roman Urdu:** `src/core/roman.js` (plain JS so Node scripts can import it). Its parts:
   - `FIXED`: grammar words;
   - `TERMS`: subject terms;

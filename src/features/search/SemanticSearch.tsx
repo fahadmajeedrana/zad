@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadData } from '../../data/loader';
 import { navigate, useRoute, type View } from '../../router';
-import { usePref } from '../../state/prefs';
+import { getPref, usePref } from '../../state/prefs';
 import { Empty, RichText, SayButton, SectionTitle } from '../../ui/controls';
 import { buildLexicon, hasLatin, lexiconTexts, transliterate, type LexEntry } from '../../core/roman';
 import { collectUnits, pickAnswer, type Books, type Picked } from './answer';
@@ -40,6 +40,9 @@ export function SemanticSearch() {
   const [understood, setUnderstood] = useState('');
   const [answer, setAnswer] = useState<Picked[] | null>(null);
   const [answerBusy, setAnswerBusy] = useState(false);
+  const [history, setHistory] = usePref<HistoryEntry[]>('semHistory', []);
+  // Newest first; asking the same question again moves it to the top.
+  const remember = (e: HistoryEntry) => setHistory([e, ...getPref<HistoryEntry[]>('semHistory', []).filter((h) => h.q !== e.q)].slice(0, HISTORY_MAX));
   const answerRun = useRef(0);
   // Result items quoted in the answer get highlighted: 'cardIndex:itemIndex' (-1 = hadith translation).
   const marked = useMemo(() => new Set((answer || []).map((p) => `${p.unit.hit}:${p.unit.item}`)), [answer]);
@@ -111,7 +114,13 @@ export function SemanticSearch() {
       if (units.length) {
         setAnswerBusy(true);
         const vecs = await embedPassages(idx, units.map((u) => u.embed));
-        if (run === answerRun.current) setAnswer(pickAnswer(units, vecs, qv));
+        if (run === answerRun.current) {
+          const picked = pickAnswer(units, vecs, qv);
+          setAnswer(picked);
+          remember({ q: query, urdu: urdu !== query ? urdu : undefined, at: Date.now(), answer: picked.map((p) => ({ text: p.unit.text, cite: citation(found[p.unit.hit], loaded) })) });
+        }
+      } else {
+        remember({ q: query, urdu: urdu !== query ? urdu : undefined, at: Date.now(), answer: [] });
       }
     } catch (e) {
       setError(`تلاش نہیں ہو سکی: ${(e as Error).message}`);
@@ -159,10 +168,13 @@ export function SemanticSearch() {
           <button type="button" className="btn accent" onClick={() => search(q)} disabled={model !== 'ready' || busy}>{busy ? '…' : 'تلاش'}</button>
         </div>
         {!hits && (
-          <div className="examples sem-examples">
-            <span>مثالیں:</span>
-            {EXAMPLES.map((x) => <button type="button" key={x} disabled={model !== 'ready'} onClick={() => { setQ(x); search(x); }}>{x}</button>)}
-          </div>
+          <>
+            <div className="examples sem-examples">
+              <span>مثالیں:</span>
+              {EXAMPLES.map((x) => <button type="button" key={x} disabled={model !== 'ready'} onClick={() => { setQ(x); search(x); }}>{x}</button>)}
+            </div>
+            <div className="note sem-hint">🎤 بول کر پوچھنا ہو تو کی بورڈ (Gboard) کا مائیک دبا کر اردو میں بولیں؛ رومن اردو میں لکھنا بھی ٹھیک ہے۔</div>
+          </>
         )}
         <div className="filters">
           <div className="seg sem-kinds" role="group" aria-label="کتاب">
@@ -177,7 +189,14 @@ export function SemanticSearch() {
       {hits && hits.length === 0 && <Empty>کچھ نہیں ملا۔</Empty>}
       {hits && hits.length > 0 && (answerBusy || (answer && answer.length > 0)) && (
         <section className="sem-answer" aria-live="polite">
-          <h3>کتابوں سے جواب <small>کتابوں کے اپنے جملے، حوالے کے ساتھ</small></h3>
+          <div className="sem-answer-head">
+            <h3>کتابوں سے جواب <small>کتابوں کے اپنے جملے، حوالے کے ساتھ</small></h3>
+            {answer && answer.length > 0 && (
+              <SayButton sm lang="ur" label="جواب سنیں" text={speechOf(answer.map((p) => p.unit.text))}>
+                <span className="sem-listen">سنیں</span>
+              </SayButton>
+            )}
+          </div>
           {answerBusy && !answer ? <div className="muted">جواب تیار ہو رہا ہے…</div> : (
             <ol>
               {answer!.map((p, i) => (
@@ -198,9 +217,46 @@ export function SemanticSearch() {
           {hits.map((h, i) => <Result key={i} rank={i + 1} hit={h} books={books} marked={marked} />)}
         </div>
       )}
+      {history.length > 0 && (
+        <details className="sem-history" open={!hits}>
+          <summary>پچھلے سوالات ({history.length})</summary>
+          <ul>
+            {history.map((h) => (
+              <li key={h.at}>
+                {/* Collapsed by default: only the question shows; tap to see the saved answer. */}
+                <details className="sem-hitem">
+                  <summary className="sem-hq">
+                    <b dir="auto">{h.q}</b>
+                    {h.urdu && <small> ({h.urdu})</small>}
+                  </summary>
+                  {h.answer.length > 0
+                    ? <ol>{h.answer.map((a, i) => <li key={i}><RichText text={a.text} q="" /> <span className="sem-cite">{a.cite}</span></li>)}</ol>
+                    : <div className="muted sem-hnone">کوئی جملہ محفوظ نہیں۔</div>}
+                  <div className="sem-hactions">
+                    {h.answer.length > 0 && (
+                      <SayButton sm lang="ur" label="جواب سنیں" text={speechOf(h.answer.map((a) => a.text))}>
+                        <span className="sem-listen">سنیں</span>
+                      </SayButton>
+                    )}
+                    <button type="button" className="btn ghost sem-open" disabled={model !== 'ready'} onClick={() => { setQ(h.q); search(h.q); scrollTo({ top: 0, behavior: 'smooth' }); }}>دوبارہ پوچھیں ›</button>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn ghost" onClick={() => setHistory([])}>سب مٹائیں</button>
+        </details>
+      )}
     </>
   );
 }
+
+/** Sentences joined for reading aloud: quote marks dropped, one full stop between sentences. */
+const speechOf = (texts: string[]) => texts.map((t) => t.replace(/[«»"]/g, '').trim().replace(/[۔.]$/, '')).join('۔ ') + '۔';
+
+// ---- question history (kept on this device only) ----
+export interface HistoryEntry { q: string; urdu?: string; at: number; answer: { text: string; cite: string }[] }
+const HISTORY_MAX = 30;
 
 /** Short source line for a citation: book › topic, page — or part › باب, hadith number. */
 function citation(hit: Hit, books: Books): string {
