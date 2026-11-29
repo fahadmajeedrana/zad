@@ -11,7 +11,7 @@ Last updated: **2026-11-28**. Update this file at the end of each working sessio
 | Semantic search (`/search`) | **Done** on branch `semantic-search`, on top of `v2`. Experimental. Opened from the search icon in the header; `?q=` links work. In-browser e5-small, opt-in ~118 MB model download, works offline afterwards. |
 | Cited answer ("کتابوں سے جواب") | **Done** on `semantic-search`. Picks the 2–3 best sentences from the top passages, word for word, each with a citation that links to the highlighted passage. No AI-written text. |
 | Roman Urdu search | **Done** on `semantic-search`. Converts Roman Urdu to Urdu via the books' vocabulary and shows the student what it understood. |
-| Search history and voice | **Done** on `semantic-search`. Past questions and their cited answers are saved on the device (`sm:semHistory`, last 30; tap to re-run, can be cleared). A "🔊 سنیں" button reads the answer with an Urdu voice, or explains how to install one. A hint points to Gboard's mic for speaking questions. Not yet tested on a phone with an Urdu voice. |
+| Search history and voice | **Done** on `semantic-search`. Past questions and their cited answers are saved on the device (`sm:semHistory`, last 30; each entry collapsed to its question, tap to expand, "دوبارہ پوچھیں" re-runs it; can be cleared). A "🔊 سنیں" button reads the answer with an Urdu voice, or explains how to install one. A hint points to Gboard's mic for speaking questions. Not yet tested on a phone with an Urdu voice. |
 | AI-written answers | **Not started.** Design in ARCHITECTURE §3 "Current direction". |
 | Tests | 82 passing, plus 1 opt-in model check (`ANSWER_EVAL=1`); run with `npm test`. |
 

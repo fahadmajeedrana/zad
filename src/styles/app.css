@@ -373,3 +373,9 @@ article.sem-topic { background: var(--slip); border: 1px solid var(--rule); bord
 .sem-hq small { color: var(--muted); }
 .sem-hq:hover b { color: var(--teal); text-decoration: underline; }
 .sem-history ol { margin: 4px 0 0; padding-inline-start: 20px; font-size: 14.5px; line-height: 1.9; color: var(--muted); }
+.sem-hitem > summary { list-style: none; display: block; }
+.sem-hitem > summary::-webkit-details-marker { display: none; }
+.sem-hitem > summary::before { content: "‹"; display: inline-block; margin-inline-end: 8px; color: var(--muted); transition: transform .15s; }
+.sem-hitem[open] > summary::before { transform: rotate(-90deg); }
+.sem-hitem .sem-open { display: block; margin-inline-start: auto; margin-top: 2px; }
+.sem-hnone { font-size: 13px; margin: 4px 0; }

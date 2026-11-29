@@ -223,13 +223,17 @@ export function SemanticSearch() {
           <ul>
             {history.map((h) => (
               <li key={h.at}>
-                <button type="button" className="sem-hq" disabled={model !== 'ready'} onClick={() => { setQ(h.q); search(h.q); scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                  <b dir="auto">{h.q}</b>
-                  {h.urdu && <small> ({h.urdu})</small>}
-                </button>
-                {h.answer.length > 0 && (
-                  <ol>{h.answer.map((a, i) => <li key={i}><RichText text={a.text} q="" /> <span className="sem-cite">{a.cite}</span></li>)}</ol>
-                )}
+                {/* Collapsed by default: only the question shows; tap to see the saved answer. */}
+                <details className="sem-hitem">
+                  <summary className="sem-hq">
+                    <b dir="auto">{h.q}</b>
+                    {h.urdu && <small> ({h.urdu})</small>}
+                  </summary>
+                  {h.answer.length > 0
+                    ? <ol>{h.answer.map((a, i) => <li key={i}><RichText text={a.text} q="" /> <span className="sem-cite">{a.cite}</span></li>)}</ol>
+                    : <div className="muted sem-hnone">کوئی جملہ محفوظ نہیں۔</div>}
+                  <button type="button" className="btn ghost sem-open" disabled={model !== 'ready'} onClick={() => { setQ(h.q); search(h.q); scrollTo({ top: 0, behavior: 'smooth' }); }}>دوبارہ پوچھیں ›</button>
+                </details>
               </li>
             ))}
           </ul>
