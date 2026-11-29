@@ -11,6 +11,7 @@ Last updated: **2026-11-28**. Update this file at the end of each working sessio
 | Semantic search (`/search`) | **Done** on branch `semantic-search`, on top of `v2`. Experimental. Opened from the search icon in the header; `?q=` links work. In-browser e5-small, opt-in ~118 MB model download, works offline afterwards. |
 | Cited answer ("کتابوں سے جواب") | **Done** on `semantic-search`. Picks the 2–3 best sentences from the top passages, word for word, each with a citation that links to the highlighted passage. No AI-written text. |
 | Roman Urdu search | **Done** on `semantic-search`. Converts Roman Urdu to Urdu via the books' vocabulary and shows the student what it understood. |
+| Search history and voice | **Done** on `semantic-search`. Past questions and their cited answers are saved on the device (`sm:semHistory`, last 30; tap to re-run, can be cleared). A "🔊 سنیں" button reads the answer with an Urdu voice, or explains how to install one. A hint points to Gboard's mic for speaking questions. Not yet tested on a phone with an Urdu voice. |
 | AI-written answers | **Not started.** Design in ARCHITECTURE §3 "Current direction". |
 | Tests | 82 passing, plus 1 opt-in model check (`ANSWER_EVAL=1`); run with `npm test`. |
 
@@ -44,6 +45,21 @@ Last updated: **2026-11-28**. Update this file at the end of each working sessio
    - shrinking the 118 MB model by pruning unused vocabulary rows from the embedding matrix (most of its size).
 3. AI answers via the small server, with sign-in and quotas. Send it the question plus the top passages; it writes the answer with citations.
 4. Ingest full books: `books/<book>/<part>.md` in the same heading format, then rerun embeddings and the eval.
+
+## Quranic vocabulary: analysis done (2026-11-29), feature proposed
+
+Rerun with `scripts/analysis/qac-overlap.mjs` and `qac-lemmas.mjs`. They need the Quranic Arabic Corpus 0.4 morphology file (GPL, not committed); download instructions are at the top of each script.
+
+**How the masadir list compares with the Quran:**
+- Of the 380 masadir, 95% have a root that occurs in the Quran, and 82% occur as a verb in the same form (bab).
+- Bab check: of the 75 mujarrad entries whose bab the Quran's vowels confirm, 72 match. The other 3 are double-meaning roots (لبس, بلغ, حسب), not errors.
+- In the other direction, our masadir cover 21% of distinct Quranic verbs (309/1,475) but **71% of all verb occurrences**. Adding the 50/100/200 most frequent missing verbs would lift that to 82/86/90%. The top missing verbs are ءتي IV, رءي I, وقي VIII, ولي V, طوع IV, وحي IV, ضلل IV, صوب IV, حيي IV, نبء II.
+
+**Quranic vocabulary size** (nouns, verbs and adjectives): 134 words cover 50% of the content words, 400 cover 70% and 730 cover 80%. Counting particles and pronouns too, 237 words cover 70%.
+
+**Proposed:** a "قرآنی الفاظ" book in ذخیرہ الفاظ, with words grouped by frequency, Quranic counts, and links to the conjugation sheet for verbs. Also "قرآن میں N بار" on masdar cards.
+
+**Open question for the owner:** the source of the Urdu meanings. The corpus has no Urdu. Options: reuse meanings already in our data, have a teacher write them, or use a licensed word-by-word translation. Attribution to corpus.quran.com is required in NOTICE and in the UI.
 
 ## Known issues and limits
 

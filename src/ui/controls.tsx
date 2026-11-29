@@ -1,10 +1,10 @@
 // Small shared controls (doc 07 component inventory).
 import { useState, type ReactNode } from 'react';
-import { speak } from '../platform/speech';
+import { speak, type SpeechLang } from '../platform/speech';
 import { highlightParts, segmentInlineArabic } from '../core/text';
 import { Icon } from './icons';
 
-export function SayButton({ text, sm, label = 'تلفظ سنیں' }: { text: string; sm?: boolean; label?: string }) {
+export function SayButton({ text, sm, label = 'تلفظ سنیں', lang = 'ar', children }: { text: string; sm?: boolean; label?: string; lang?: SpeechLang; children?: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   return (
     <button
@@ -15,10 +15,11 @@ export function SayButton({ text, sm, label = 'تلفظ سنیں' }: { text: str
       onClick={(e) => {
         e.stopPropagation();
         e.preventDefault();
-        if (speak(text, () => setPlaying(false))) setPlaying(true);
+        if (speak(text, () => setPlaying(false), lang)) setPlaying(true);
       }}
     >
       <Icon name="speaker" stroke={2} />
+      {children}
     </button>
   );
 }
