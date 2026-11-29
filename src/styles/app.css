@@ -377,5 +377,6 @@ article.sem-topic { background: var(--slip); border: 1px solid var(--rule); bord
 .sem-hitem > summary::-webkit-details-marker { display: none; }
 .sem-hitem > summary::before { content: "‹"; display: inline-block; margin-inline-end: 8px; color: var(--muted); transition: transform .15s; }
 .sem-hitem[open] > summary::before { transform: rotate(-90deg); }
-.sem-hitem .sem-open { display: block; margin-inline-start: auto; margin-top: 2px; }
+.sem-hactions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.sem-hactions .say.sm, .sem-answer-head .say.sm { width: auto; border-radius: 999px; padding: 0 10px; gap: 4px; display: inline-flex; border: 1px solid var(--teal); }
 .sem-hnone { font-size: 13px; margin: 4px 0; }

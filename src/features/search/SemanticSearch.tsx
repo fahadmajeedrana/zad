@@ -192,7 +192,7 @@ export function SemanticSearch() {
           <div className="sem-answer-head">
             <h3>کتابوں سے جواب <small>کتابوں کے اپنے جملے، حوالے کے ساتھ</small></h3>
             {answer && answer.length > 0 && (
-              <SayButton sm lang="ur" label="جواب سنیں" text={answer.map((p) => p.unit.text.replace(/[«»"]/g, '')).join('۔ ')}>
+              <SayButton sm lang="ur" label="جواب سنیں" text={speechOf(answer.map((p) => p.unit.text))}>
                 <span className="sem-listen">سنیں</span>
               </SayButton>
             )}
@@ -232,7 +232,14 @@ export function SemanticSearch() {
                   {h.answer.length > 0
                     ? <ol>{h.answer.map((a, i) => <li key={i}><RichText text={a.text} q="" /> <span className="sem-cite">{a.cite}</span></li>)}</ol>
                     : <div className="muted sem-hnone">کوئی جملہ محفوظ نہیں۔</div>}
-                  <button type="button" className="btn ghost sem-open" disabled={model !== 'ready'} onClick={() => { setQ(h.q); search(h.q); scrollTo({ top: 0, behavior: 'smooth' }); }}>دوبارہ پوچھیں ›</button>
+                  <div className="sem-hactions">
+                    {h.answer.length > 0 && (
+                      <SayButton sm lang="ur" label="جواب سنیں" text={speechOf(h.answer.map((a) => a.text))}>
+                        <span className="sem-listen">سنیں</span>
+                      </SayButton>
+                    )}
+                    <button type="button" className="btn ghost sem-open" disabled={model !== 'ready'} onClick={() => { setQ(h.q); search(h.q); scrollTo({ top: 0, behavior: 'smooth' }); }}>دوبارہ پوچھیں ›</button>
+                  </div>
                 </details>
               </li>
             ))}
@@ -243,6 +250,9 @@ export function SemanticSearch() {
     </>
   );
 }
+
+/** Sentences joined for reading aloud: quote marks dropped, one full stop between sentences. */
+const speechOf = (texts: string[]) => texts.map((t) => t.replace(/[«»"]/g, '').trim().replace(/[۔.]$/, '')).join('۔ ') + '۔';
 
 // ---- question history (kept on this device only) ----
 export interface HistoryEntry { q: string; urdu?: string; at: number; answer: { text: string; cite: string }[] }
